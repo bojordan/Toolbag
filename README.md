@@ -16,8 +16,14 @@ That writes a tiny stub profile to your real `$PROFILE.CurrentUserAllHosts`
 (both pwsh and Windows PowerShell by default) which dot-sources
 `PowerShell/profile.ps1` from this repo. Open a new pwsh window.
 
-The repo can be cloned anywhere; the bootstrap bakes the resolved path into
-the stub. Use `-WhatIf` first if you want to preview, `-Force` to replace an
+The stub resolves the repo independently on each machine, checking
+`D:\src\Repos\Toolbag`, `C:\src\Repos\Toolbag`, then `Q:\Toolbag`. This lets
+the same OneDrive-synced Documents profile work across machines with different
+repo locations. The bootstrap's own repo location is included as a final
+fallback for custom layouts; if machines use different custom locations outside
+that list, that fallback will reflect the most recent bootstrap run.
+Re-run the updated bootstrap to replace older, machine-specific stubs.
+Use `-WhatIf` first if you want to preview, `-Force` to replace an
 existing non-stub profile (a `.bak` is kept), and `-RestoreDocuments` if this
 machine has the legacy Documents-Known-Folder redirect (see below).
 

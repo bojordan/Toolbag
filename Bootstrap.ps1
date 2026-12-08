@@ -167,18 +167,24 @@ switch ($Edition) {
 }
 
 # ---------------------------------------------------------------------------
-# Stub content: tiny, self-explanatory, idempotent.
-# Uses a literal repo path (no $PSScriptRoot magic) so it's unambiguous.
+# Resolve on each machine: Documents may sync through OneDrive, but repo
+# locations do not. Keep the bootstrap location as a custom-path fallback.
 # ---------------------------------------------------------------------------
 $stubMarker = '# Toolbag stub profile'
+$escapedRepoProfile = $RepoProfile.Replace("'", "''")
 $stubContent = @"
 $stubMarker -- managed by Bootstrap.ps1 in https://github.com/bojordan/Toolbag
-# Edits here are not version-controlled. Edit '$RepoProfile' instead.
-`$ToolbagProfile = '$RepoProfile'
-if (Test-Path `$ToolbagProfile) {
+# Resolve locally so this stub can safely sync between machines.
+`$ToolbagProfile = @(
+    'D:\src\Repos\Toolbag\PowerShell\profile.ps1'
+    'C:\src\Repos\Toolbag\PowerShell\profile.ps1'
+    'Q:\Toolbag\PowerShell\profile.ps1'
+    '$escapedRepoProfile'
+) | Where-Object { Test-Path -LiteralPath `$_ -PathType Leaf } | Select-Object -First 1
+if (`$ToolbagProfile) {
     . `$ToolbagProfile
 } else {
-    Write-Warning "Toolbag profile not found at `$ToolbagProfile. Re-clone https://github.com/bojordan/Toolbag and re-run Bootstrap.ps1."
+    Write-Warning "Toolbag profile not found. Checked D:\src\Repos\Toolbag, C:\src\Repos\Toolbag, Q:\Toolbag and the bootstrap location. Re-clone https://github.com/bojordan/Toolbag and re-run Bootstrap.ps1."
 }
 "@
 
